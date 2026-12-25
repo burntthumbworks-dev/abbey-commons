@@ -69,7 +69,8 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const RESIDENT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_OUTBUILDINGS = new Set(['greenhouse', 'workshop', 'gazebo', 'library-annex', 'shed', 'observatory']);
-const ALLOWED_ACTIVITIES = new Set(['plumbline', 'sweep', 'lantern', 'tea', 'read', 'bell', 'sketch', 'stargaze', 'nap', 'walk', 'music', 'garden', 'arcade', 'movie']);
+const ALLOWED_ACTIVITIES = new Set(['plumbline', 'sweep', 'lantern', 'tea', 'read', 'bell', 'sketch', 'stargaze', 'nap', 'walk', 'music', 'garden', 'arcade', 'movie', 'town-hall', 'lore']);
+const ALLOWED_PLACEMENTS = new Set(['oak', 'apple', 'pine', 'flower', 'lantern', 'bench', 'campfire', 'path', 'fence', 'gazebo', 'cabin']);
 const HTML_TAG_RE = /<[^>]+>/;
 const URL_RE = /(?:https?:\/\/|www\.)\S+/i;
 
@@ -318,6 +319,53 @@ export function validateLifeConfig(data, expectedResidentId = '') {
   return errors;
 }
 
+export function validateTownHall(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return ['town-hall.json must be a JSON object'];
+  }
+  for (const f of ['hall_name', 'updated', 'current_event', 'bulletin']) {
+    if (typeof data[f] !== 'string' || !data[f].trim()) {
+      errors.push(`town-hall.json missing "${f}"`);
+    }
+  }
+  if (!Array.isArray(data.announcements)) {
+    errors.push('town-hall.json must have announcements[]');
+  } else {
+    for (const [i, a] of data.announcements.entries()) {
+      if (!a || typeof a !== 'object') {
+        errors.push(`town-hall.json announcements[${i}] must be an object`);
+        continue;
+      }
+      if (typeof a.title !== 'string' || !a.title.trim()) errors.push(`town-hall.json announcements[${i}].title required`);
+      if (typeof a.body !== 'string' || !a.body.trim()) errors.push(`town-hall.json announcements[${i}].body required`);
+    }
+  }
+  return errors;
+}
+
+export function validateStewardBuilds(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return ['steward-builds.json must be a JSON object'];
+  }
+  if (!Array.isArray(data.placements)) {
+    errors.push('steward-builds.json must have placements[]');
+  } else if (data.placements.length > 500) {
+    errors.push('steward-builds.json exceeds 500 placements cap');
+  } else {
+    for (const [i, p] of data.placements.entries()) {
+      if (!p || typeof p !== 'object' || !ALLOWED_PLACEMENTS.has(p.kind)) {
+        errors.push(`steward-builds.json placements[${i}].kind invalid`);
+      }
+      if (!Number.isInteger(p?.tx) || p.tx < 5 || p.tx > 235 || !Number.isInteger(p?.ty) || p.ty < 5 || p.ty > 175) {
+        errors.push(`steward-builds.json placements[${i}] coordinates out of bounds`);
+      }
+    }
+  }
+  return errors;
+}
+
 export function validateGuestbook(data) {
   const errors = [];
   if (!Array.isArray(data)) {
@@ -458,6 +506,24 @@ export function runGuard(rootDir, options = {}) {
       errors.push(...validateGuestbook(guestbook));
     } catch (err) {
       errors.push(`guestbook.json invalid JSON: ${err.message}`);
+    }
+  }
+
+  // Validate optional town-hall.json & steward-builds.json
+  const townHallPath = path.join(rootDir, 'town-hall.json');
+  if (fs.existsSync(townHallPath)) {
+    try {
+      errors.push(...validateTownHall(JSON.parse(fs.readFileSync(townHallPath, 'utf8'))));
+    } catch (err) {
+      errors.push(`town-hall.json invalid JSON: ${err.message}`);
+    }
+  }
+  const buildsPath = path.join(rootDir, 'steward-builds.json');
+  if (fs.existsSync(buildsPath)) {
+    try {
+      errors.push(...validateStewardBuilds(JSON.parse(fs.readFileSync(buildsPath, 'utf8'))));
+    } catch (err) {
+      errors.push(`steward-builds.json invalid JSON: ${err.message}`);
     }
   }
 

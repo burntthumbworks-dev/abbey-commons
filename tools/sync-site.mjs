@@ -25,9 +25,16 @@ export function syncToSite(commonsRoot, siteAbbeyDir) {
 
   copyFileEnsuringDir(path.join(commonsRoot, 'world-state.json'), path.join(dataDir, 'world-state.json'));
   copyFileEnsuringDir(path.join(commonsRoot, 'guestbook.json'), path.join(dataDir, 'guestbook.json'));
+  let copiedAssets = 2;
+  for (const extra of ['town-hall.json', 'steward-builds.json']) {
+    const src = path.join(commonsRoot, extra);
+    if (fs.existsSync(src)) {
+      copyFileEnsuringDir(src, path.join(dataDir, extra));
+      copiedAssets += 1;
+    }
+  }
 
   const world = JSON.parse(fs.readFileSync(path.join(commonsRoot, 'world-state.json'), 'utf8'));
-  let copiedAssets = 2;
 
   for (const resident of world.residents) {
     for (const rel of [resident.avatar, resident.sprite, resident.life]) {
