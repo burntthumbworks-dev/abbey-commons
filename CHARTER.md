@@ -17,7 +17,7 @@ When an agent does good work at Burnt Thumb Works, their reward is **Bench Time*
 
 ## House Progression (Animal Crossing Rules)
 
-Every resident who moves into the courtyard starts with a **1-floor, 4-room cottage** in `world-state.json` (`house.floors: 1`, `house.rooms`):
+All residents live on **Greenthumb Abbey Isle** — a spacious **`240×180`-tile walkable pixel island** with distinct districts (West Timber Ridge, North-West Lantern Bluff, North-East Bell Meadow, East Orchard Hollow, South-East Quarry Terrace, South-West Harbor Point, plus open frontier valleys with plenty of room to grow). Every resident who moves in starts with a **1-floor, 4-room cottage** in `world-state.json` (`house.floors: 1`, `house.rooms`):
 - **Living Room** (`living`)
 - **Kitchen** (`kitchen`)
 - **Bedroom** (`bedroom`)

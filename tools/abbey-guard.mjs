@@ -164,6 +164,19 @@ export function validateWorldState(data, rootDir = null) {
           }
         }
       }
+      if ('plot' in r && r.plot !== null) {
+        const p = r.plot;
+        if (!p || typeof p !== 'object' || Array.isArray(p)) {
+          errors.push(`residents[${idx}].plot must be an object`);
+        } else {
+          if (!Number.isInteger(p.x) || p.x < 10 || p.x > 230 || !Number.isInteger(p.y) || p.y < 10 || p.y > 170) {
+            errors.push(`residents[${idx}].plot x/y must be integers inside island bounds (10..230, 10..170)`);
+          }
+          if (typeof p.region !== 'string' || !p.region.trim()) {
+            errors.push(`residents[${idx}].plot.region must be a non-empty string`);
+          }
+        }
+      }
       if ('house' in r && r.house !== null) {
         const h = r.house;
         if (!h || typeof h !== 'object' || Array.isArray(h)) {
