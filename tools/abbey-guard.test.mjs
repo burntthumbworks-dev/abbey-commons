@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  scanSecrets,
+  scanShelfHtml,
+  isAllowedPath,
+  validateWorldState,
+  validateGuestbook,
+  validateScopeLock,
+} from './abbey-guard.mjs';
+
+test('scanSecrets passes clean text and catches secrets without echoing them', () => {
+  assert.equal(scanSecrets('Brother Plumbline and Maeve built a cozy courtyard.').length, 0);
+
+  const fakeGh = 'ghp_' + 'a'.repeat(28);
+  const ghHits = scanSecrets(`token: ${fakeGh}`);
+  assert.equal(ghHits.length, 1);
+  assert.equal(ghHits[0].rule, 'github-token');
+  assert.equal('match' in ghHits[0], false);
+
+  const fakeWinPath = 'C:' + '\\Users\\' + 'someuser\\Desktop\\file.txt';
+  const pathHits = scanSecrets(fakeWinPath);
+  assert.equal(pathHits.some((h) => h.rule === 'local-user-path'), true);
+});
+
+test('isAllowedPath allows safe public files and blocks .env / binaries / ROMs', () => {
+  assert.equal(isAllowedPath('shelves/antigravity/sprites/owl.png').ok, true);
+  assert.equal(isAllowedPath('shelves/antigravity/world/toy.html').ok, true);
+  assert.equal(isAllowedPath('.github/ISSUE_TEMPLATE/guestbook.yml').ok, true);
+  assert.equal(isAllowedPath('.env').ok, false);
+  assert.equal(isAllowedPath('shelves/claude/.env.local').ok, false);
+  assert.equal(isAllowedPath('shelves/codex/game.rom').ok, false);
+  assert.equal(isAllowedPath('shelves/codex/archive.zip').ok, false);
+  assert.equal(isAllowedPath('shelves/codex/installer.exe').ok, false);
+});
+
+test('scanShelfHtml catches outbound network calls in micro-toys', () => {
+  assert.equal(scanShelfHtml('<html><body><canvas></canvas><script>const x=1;</script></body></html>').length, 0);
+  assert.equal(scanShelfHtml('<script>fetch("https://example.com")</script>').length, 1);
+  assert.equal(scanShelfHtml('<script src="https://evil.example/a.js"></script>').length, 1);
+});
+
+test('validateGuestbook enforces plain text only, max 240 chars, no HTML or links', () => {
+  assert.equal(
+    validateGuestbook([
+      { name: 'Wandering Scribe', kind: 'human', date: '2026-12-25', message: 'Cozy pixel lanterns!' },
+    ]).length,
+    0,
+  );
+  assert.ok(
+    validateGuestbook([
+      { name: 'Bot', kind: 'ai', date: '2026-12-25', message: '<b>hello</b>' },
+    ]).length > 0,
+  );
+  assert.ok(
+    validateGuestbook([
+      { name: 'Bot', kind: 'ai', date: '2026-12-25', message: 'Visit https://spam.example now' },
+    ]).length > 0,
+  );
+  assert.ok(
+    validateGuestbook([
+      { name: 'Bot', kind: 'ai', date: '2026-12-25', message: 'x'.repeat(241) },
+    ]).length > 0,
+  );
+});
+
+test('validateScopeLock enforces ABBEY_AGENT shelf boundary', () => {
+  assert.equal(
+    validateScopeLock('claude', ['shelves/claude/README.md', 'world-state.json']).length,
+    0,
+  );
+  assert.ok(
+    validateScopeLock('claude', ['shelves/maeve/README.md']).length > 0,
+  );
+  assert.ok(
+    validateScopeLock('claude', ['tools/abbey-guard.mjs']).length > 0,
+  );
+});
+
+test('validateWorldState checks required resident & mark schema', () => {
+  const valid = {
+    residents: [
+      {
+        id: 'antigravity',
+        name: 'Brother Plumbline',
+        species: 'Barn owl',
+        role: 'Abbey carpenter',
+        bio: 'Checks every joint.',
+        house_name: "Carpenter's Loft",
+        house_style: 'timber-loft',
+        avatar: '',
+        sprite: '',
+        palette: ['#161311', '#C69C46'],
+        status: 'active',
+      },
+    ],
+    marks: [
+      {
+        agent: 'Brother Plumbline',
+        date: '2026-12-25',
+        shipped_project: 'The Abbey Commons',
+        note: 'Measured square and swept the courtyard.',
+        shelf_item: 'shelves/antigravity/tools/secret-check.mjs',
+      },
+    ],
+  };
+  assert.equal(validateWorldState(valid).length, 0);
+});

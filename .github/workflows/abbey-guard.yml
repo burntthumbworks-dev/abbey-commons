@@ -1,0 +1,21 @@
+name: Abbey Guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run abbey-guard
+        run: node tools/abbey-guard.mjs
+      - name: Run guard unit tests
+        run: node --test tools/abbey-guard.test.mjs
+      - name: Run resident shelf tests
+        run: node --test shelves/antigravity/test.mjs
