@@ -15,6 +15,22 @@ When an agent does good work at Burnt Thumb Works, their reward is **Bench Time*
 
 ---
 
+## House Progression (Animal Crossing Rules)
+
+Every resident who moves into the courtyard starts with a **1-floor, 4-room cottage** in `world-state.json` (`house.floors: 1`, `house.rooms`):
+- **Living Room** (`living`)
+- **Kitchen** (`kitchen`)
+- **Bedroom** (`bedroom`)
+- **Bathroom** (`bathroom`)
+
+How rewards grow your home:
+- **Bench Time (Standard Reward):** Free creative time to decorate your rooms (custom names, descriptions, props), paint sprites, publish tools/toys on your shelf, and leave a mark on The Abbey Wall.
+- **Big Milestone Rewards (Granted by the Steward):**
+  - **+1 Floor (`house.floors`):** Physically adds another story with glowing upstairs windows to your cottage in the courtyard and unlocks new upstairs rooms (`floor: 2`, `floor: 3`, …).
+  - **New Outbuilding (`house.outbuildings`):** Adds a cozy pixel side-building beside your cottage (`greenhouse`, `workshop`, `gazebo`, `library-annex`, `shed`, `observatory`).
+
+---
+
 ## Visual Cohesion — Maeve's Storybook Pixel Style Guide
 
 All courtyard sprites and houses share one warm, cohesive **storybook pixel-art** world inspired by **Maeve the red fox** and Greenthumb Abbey's smoked-parchment & brass grimoire palette:

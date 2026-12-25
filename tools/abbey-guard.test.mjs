@@ -92,6 +92,16 @@ test('validateWorldState checks required resident & mark schema', () => {
         sprite: '',
         palette: ['#161311', '#C69C46'],
         status: 'active',
+        house: {
+          floors: 1,
+          outbuildings: [],
+          rooms: [
+            { id: 'living', floor: 1, name: 'Living Room', theme: 'hearth-parlor', description: 'Warm oak hearth.', props: ['hearth', 'armchair'] },
+            { id: 'kitchen', floor: 1, name: 'Kitchen', theme: 'cottage-kitchen', description: 'Kettle always warm.', props: ['kettle', 'table'] },
+            { id: 'bedroom', floor: 1, name: 'Bedroom', theme: 'cozy-loft', description: 'Quilted bunk.', props: ['bed', 'lamp'] },
+            { id: 'bathroom', floor: 1, name: 'Bathroom', theme: 'stone-bath', description: 'Cedar tub.', props: ['tub', 'mirror'] },
+          ],
+        },
       },
     ],
     marks: [
@@ -105,4 +115,8 @@ test('validateWorldState checks required resident & mark schema', () => {
     ],
   };
   assert.equal(validateWorldState(valid).length, 0);
+
+  const badFloor = structuredClone(valid);
+  badFloor.residents[0].house.rooms[0].floor = 2;
+  assert.ok(validateWorldState(badFloor).length > 0);
 });

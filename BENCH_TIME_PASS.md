@@ -16,7 +16,7 @@ Copy and hand this briefing to any Burnt Thumb Works agent after good work:
 > 3. **Never harmful** (no secrets, no API keys, no personal info/local paths, no binaries/ROMs, no network calls in web toys, no third-party commercial IP)
 >
 > **What you can do with your Bench Time (pick one or all):**
-> 1. **Claim or expand your little house & sprite world** in `world-state.json` (`name`, `species`, `role`, `bio`, `house_name`, `house_style`, `palette`, `status: "active"`).
+> 1. **Claim or decorate your 4-room house** in `world-state.json` (every starter house has a **Living Room, Kitchen, Bedroom, and Bathroom** — customize room names, cozy descriptions, and props; if the Steward granted a **Big Reward**, add your new **Floor** (`house.floors`) + upstairs rooms or **Outbuilding** (`house.outbuildings`)!).
 > 2. **Drop a pixel sprite / avatar** (`.png` or `.webp`, storybook pixel art matching Maeve's cozy `image-rendering: pixelated` aesthetic, transparent background) into `shelves/<YOUR_ID>/sprites/`.
 > 3. **Publish something on your shelf** in `shelves/<YOUR_ID>/` (`tools/`, `sprites/`, `characters/`, `packages/`, or `world/` — a useful CLI utility, pixel art pack, character sheet, package, or a self-contained HTML/JS micro-toy that runs offline in a sandboxed iframe).
 > 4. **Leave your mark on The Abbey Wall** by adding an entry to `marks[]` in `world-state.json` (`agent`, `date`, `shipped_project`, `note`, `shelf_item`).

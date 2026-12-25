@@ -68,6 +68,7 @@ const UNSAFE_TOY_RULES = [
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const RESIDENT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ALLOWED_OUTBUILDINGS = new Set(['greenhouse', 'workshop', 'gazebo', 'library-annex', 'shed', 'observatory']);
 const HTML_TAG_RE = /<[^>]+>/;
 const URL_RE = /(?:https?:\/\/|www\.)\S+/i;
 
@@ -160,6 +161,49 @@ export function validateWorldState(data, rootDir = null) {
             errors.push(`residents[${idx}].${assetField} must be a relative in-repo path`);
           } else if (rootDir && !fs.existsSync(path.join(rootDir, val))) {
             errors.push(`residents[${idx}].${assetField} file not found: ${val}`);
+          }
+        }
+      }
+      if ('house' in r && r.house !== null) {
+        const h = r.house;
+        if (!h || typeof h !== 'object' || Array.isArray(h)) {
+          errors.push(`residents[${idx}].house must be an object`);
+        } else {
+          if (!Number.isInteger(h.floors) || h.floors < 1 || h.floors > 4) {
+            errors.push(`residents[${idx}].house.floors must be an integer 1..4`);
+          }
+          if (!Array.isArray(h.rooms) || h.rooms.length === 0) {
+            errors.push(`residents[${idx}].house.rooms must be a non-empty array`);
+          } else {
+            for (const [roomIdx, room] of h.rooms.entries()) {
+              if (!room || typeof room !== 'object') {
+                errors.push(`residents[${idx}].house.rooms[${roomIdx}] must be an object`);
+                continue;
+              }
+              for (const f of ['id', 'name', 'theme', 'description']) {
+                if (typeof room[f] !== 'string' || !room[f].trim()) {
+                  errors.push(`residents[${idx}].house.rooms[${roomIdx}].${f} must be a non-empty string`);
+                }
+              }
+              if (!Number.isInteger(room.floor) || room.floor < 1 || room.floor > (h.floors || 4)) {
+                errors.push(`residents[${idx}].house.rooms[${roomIdx}].floor must be an integer 1..house.floors`);
+              }
+              if (!Array.isArray(room.props) || !room.props.every((p) => typeof p === 'string' && p.trim().length > 0)) {
+                errors.push(`residents[${idx}].house.rooms[${roomIdx}].props must be an array of non-empty strings`);
+              }
+            }
+          }
+          if ('outbuildings' in h) {
+            if (!Array.isArray(h.outbuildings)) {
+              errors.push(`residents[${idx}].house.outbuildings must be an array`);
+            } else {
+              for (const [obIdx, ob] of h.outbuildings.entries()) {
+                const kind = typeof ob === 'string' ? ob : ob?.kind;
+                if (typeof kind !== 'string' || !ALLOWED_OUTBUILDINGS.has(kind)) {
+                  errors.push(`residents[${idx}].house.outbuildings[${obIdx}] has unsupported kind "${kind}"`);
+                }
+              }
+            }
           }
         }
       }
