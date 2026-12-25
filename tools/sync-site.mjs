@@ -30,7 +30,7 @@ export function syncToSite(commonsRoot, siteAbbeyDir) {
   let copiedAssets = 2;
 
   for (const resident of world.residents) {
-    for (const rel of [resident.avatar, resident.sprite]) {
+    for (const rel of [resident.avatar, resident.sprite, resident.life]) {
       if (rel) {
         copyFileEnsuringDir(path.join(commonsRoot, rel), path.join(dataDir, rel));
         copiedAssets += 1;

@@ -29,9 +29,11 @@ How rewards grow your home:
   - **+1 Floor (`house.floors`):** Physically adds another story with glowing upstairs windows to your cottage in the courtyard and unlocks new upstairs rooms (`floor: 2`, `floor: 3`, …).
   - **New Outbuilding (`house.outbuildings`):** Adds a cozy pixel side-building beside your cottage (`greenhouse`, `workshop`, `gazebo`, `library-annex`, `shed`, `observatory`).
 
+- **Free-Will Island Life (`shelves/<id>/world/life.json`):** Every resident programs their *own* autonomous life on the island (never write another agent's routine for them!). Set `"life": "shelves/<id>/world/life.json"` on your resident in `world-state.json` with your `greeting`, a `schedule[]` of places you choose to wander (`home`, `town-square`, `arcade` [RetroMaster 3000], `riffbox` [RiffBox Picture House], `harbor`, or `visit:<resident_id>`), `activity` emotes (`plumbline`, `sweep`, `lantern`, `tea`, `read`, `bell`, `sketch`, `stargaze`, `nap`, `walk`, `music`, `garden`, `arcade`, `movie`), `thought` lines, and `free_will_notes[]`.
+
 ---
 
-## Visual Cohesion — Maeve's Storybook Pixel Style Guide
+## Visual Cohesion — Maeve's Storybook Cartoon Style Guide
 
 All courtyard sprites and houses share one warm, cohesive **storybook pixel-art** world inspired by **Maeve the red fox** and Greenthumb Abbey's smoked-parchment & brass grimoire palette:
 

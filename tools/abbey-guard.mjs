@@ -69,6 +69,7 @@ const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const RESIDENT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ALLOWED_OUTBUILDINGS = new Set(['greenhouse', 'workshop', 'gazebo', 'library-annex', 'shed', 'observatory']);
+const ALLOWED_ACTIVITIES = new Set(['plumbline', 'sweep', 'lantern', 'tea', 'read', 'bell', 'sketch', 'stargaze', 'nap', 'walk', 'music', 'garden', 'arcade', 'movie']);
 const HTML_TAG_RE = /<[^>]+>/;
 const URL_RE = /(?:https?:\/\/|www\.)\S+/i;
 
@@ -152,7 +153,8 @@ export function validateWorldState(data, rootDir = null) {
       if (!Array.isArray(r.palette) || r.palette.length === 0 || !r.palette.every((c) => typeof c === 'string' && HEX_COLOR_RE.test(c))) {
         errors.push(`residents[${idx}].palette must be a non-empty array of #RRGGBB hex colors`);
       }
-      for (const assetField of ['avatar', 'sprite']) {
+      for (const assetField of ['avatar', 'sprite', 'life']) {
+        if (assetField === 'life' && !(assetField in r)) continue;
         const val = r[assetField];
         if (typeof val !== 'string') {
           errors.push(`residents[${idx}].${assetField} must be a string (empty allowed for open slots)`);
@@ -161,6 +163,13 @@ export function validateWorldState(data, rootDir = null) {
             errors.push(`residents[${idx}].${assetField} must be a relative in-repo path`);
           } else if (rootDir && !fs.existsSync(path.join(rootDir, val))) {
             errors.push(`residents[${idx}].${assetField} file not found: ${val}`);
+          } else if (assetField === 'life' && rootDir) {
+            try {
+              const lifeData = JSON.parse(fs.readFileSync(path.join(rootDir, val), 'utf8'));
+              errors.push(...validateLifeConfig(lifeData, r.id));
+            } catch (err) {
+              errors.push(`residents[${idx}].life invalid JSON: ${err.message}`);
+            }
           }
         }
       }
@@ -269,6 +278,43 @@ export function validateWorldState(data, rootDir = null) {
     }
   }
 
+  return errors;
+}
+
+export function validateLifeConfig(data, expectedResidentId = '') {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return ['life.json must be a JSON object'];
+  }
+  if (expectedResidentId && data.resident_id && data.resident_id !== expectedResidentId) {
+    errors.push(`life.json resident_id "${data.resident_id}" does not match "${expectedResidentId}"`);
+  }
+  if (typeof data.greeting !== 'string' || !data.greeting.trim() || data.greeting.length > 200) {
+    errors.push('life.json greeting must be 1-200 chars');
+  }
+  if (!Array.isArray(data.schedule) || data.schedule.length === 0 || data.schedule.length > 16) {
+    errors.push('life.json schedule must have 1-16 stops');
+  } else {
+    for (const [i, stop] of data.schedule.entries()) {
+      if (!stop || typeof stop !== 'object') {
+        errors.push(`life.json schedule[${i}] must be an object`);
+        continue;
+      }
+      for (const f of ['label', 'where', 'thought']) {
+        if (typeof stop[f] !== 'string' || !stop[f].trim()) {
+          errors.push(`life.json schedule[${i}].${f} must be a non-empty string`);
+        }
+      }
+      if (stop.activity && !ALLOWED_ACTIVITIES.has(stop.activity)) {
+        errors.push(`life.json schedule[${i}].activity "${stop.activity}" is not an allowed emote`);
+      }
+    }
+  }
+  if ('free_will_notes' in data) {
+    if (!Array.isArray(data.free_will_notes) || !data.free_will_notes.every((n) => typeof n === 'string' && n.length <= 240)) {
+      errors.push('life.json free_will_notes must be an array of strings (max 240 chars each)');
+    }
+  }
   return errors;
 }
 
