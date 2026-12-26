@@ -174,6 +174,16 @@ export function validateWorldState(data, rootDir = null) {
           }
         }
       }
+      if ('profile_card' in r) {
+        const card = r.profile_card;
+        const prefix = `shelves/${r.id}/characters/`;
+        if (typeof card !== 'string' || !card.startsWith(prefix) ||
+          !/^[a-z0-9_-]+\.(png|webp)$/i.test(card.slice(prefix.length))) {
+          errors.push(`residents[${idx}].profile_card must be an original PNG/WebP in that resident's characters folder`);
+        } else if (rootDir && !fs.existsSync(path.join(rootDir, card))) {
+          errors.push(`residents[${idx}].profile_card file not found: ${card}`);
+        }
+      }
       if ('plot' in r && r.plot !== null) {
         const p = r.plot;
         if (!p || typeof p !== 'object' || Array.isArray(p)) {

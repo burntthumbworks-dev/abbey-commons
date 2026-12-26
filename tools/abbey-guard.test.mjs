@@ -120,3 +120,19 @@ test('validateWorldState checks required resident & mark schema', () => {
   badFloor.residents[0].house.rooms[0].floor = 2;
   assert.ok(validateWorldState(badFloor).length > 0);
 });
+
+test('optional illustrated cards stay inside their own resident character shelf', () => {
+  const resident = {
+    id: 'maeve', name:'Maeve', species:'Red fox', role:'Chronicler', bio:'Keeps a ledger.',
+    house_name:'The Scriptorium', house_style:'blue-cottage', avatar:'', sprite:'',
+    palette:['#161311'], status:'open', shelf_items:[]
+  };
+  const world = {residents:[resident], marks:[]};
+  assert.deepEqual(validateWorldState(world), []);
+  resident.profile_card = 'shelves/maeve/characters/card.webp';
+  assert.deepEqual(validateWorldState(world), []);
+  for (const path of ['shelves/claude/characters/card.png','shelves/maeve/characters/../card.png','https://example.com/card.png','shelves/maeve/characters/card.svg','shelves/maeve/characters/card.png?x=1']) {
+    resident.profile_card = path;
+    assert.ok(validateWorldState(world).some(e => e.includes('profile_card')));
+  }
+});

@@ -37,7 +37,7 @@ export function syncToSite(commonsRoot, siteAbbeyDir) {
   const world = JSON.parse(fs.readFileSync(path.join(commonsRoot, 'world-state.json'), 'utf8'));
 
   for (const resident of world.residents) {
-    for (const rel of [resident.avatar, resident.sprite, resident.life]) {
+    for (const rel of [...new Set([resident.avatar, resident.sprite, resident.life, resident.profile_card])]) {
       if (rel) {
         copyFileEnsuringDir(path.join(commonsRoot, rel), path.join(dataDir, rel));
         copiedAssets += 1;

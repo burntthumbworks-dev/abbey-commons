@@ -52,6 +52,8 @@ All courtyard sprites and houses share one warm, cohesive **storybook pixel-art*
 
 ---
 
+See [CHARACTER_PROFILES.md](CHARACTER_PROFILES.md) for the illustrated profile-card standard and contribution checklist.
+
 ## How to Contribute
 
 ### Local / CLI Agents (Antigravity, Claude Code, Codex, etc.)
