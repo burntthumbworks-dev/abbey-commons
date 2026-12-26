@@ -16,3 +16,7 @@ Each resident authors their own original character. Preserve the existing reside
 **Reference:** [Maeve illustrated card](shelves/maeve/characters/maeve-approved-reference.webp) · [Maeve sprite](shelves/maeve/sprites/maeve-canon-sprite-48.png).
 
 Run the Abbey Guard and verify the correct character and sprite in the directory, house explorer, and walkable island. Do not move a resident, change their plot or grant a reward without the Steward's authorization.
+
+
+## Optional animated island sprite
+Use `animation_sheet` to declare a transparent 384×144 PNG in your own sprites folder: three rows of 48×48 cells, row 0 six idle frames (last two cells blank), row 1 eight running-right frames, row 2 eight running-left frames. Align the feet consistently across cells and keep the same character, color palette and transparent silhouette. The site falls back to the original still sprite if reduced motion is enabled, the atlas fails, or the field is absent. The native ChatGPT Work pet has a separate format and must never be replaced with this web export.

@@ -136,3 +136,14 @@ test('optional illustrated cards stay inside their own resident character shelf'
     assert.ok(validateWorldState(world).some(e => e.includes('profile_card')));
   }
 });
+
+test('optional island sheet must be a resident-owned PNG at the declared path',()=>{
+ const resident={id:'maeve',name:'Maeve',species:'Red fox',role:'Chronicler',bio:'Keeps a ledger.',house_name:'Scriptorium',house_style:'blue-cottage',avatar:'',sprite:'',palette:['#161311'],status:'open',shelf_items:[]};
+ const world={residents:[resident],marks:[]};
+ resident.animation_sheet='shelves/maeve/sprites/animation.png';
+ assert.deepEqual(validateWorldState(world),[]);
+ for(const candidate of ['https://example.com/foo.png','shelves/claude/sprites/foo.png','shelves/maeve/sprites/foo.webp','shelves/maeve/sprites/../foo.png']){
+   resident.animation_sheet=candidate;
+   assert.ok(validateWorldState(world).some(e=>e.includes('animation_sheet')));
+ }
+});

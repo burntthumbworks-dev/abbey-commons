@@ -184,6 +184,24 @@ export function validateWorldState(data, rootDir = null) {
           errors.push(`residents[${idx}].profile_card file not found: ${card}`);
         }
       }
+      if ('animation_sheet' in r) {
+        const sheet = r.animation_sheet;
+        const prefix = `shelves/${r.id}/sprites/`;
+        if (typeof sheet !== 'string' || !sheet.startsWith(prefix) ||
+          !/^[a-z0-9_-]+\.png$/i.test(sheet.slice(prefix.length))) {
+          errors.push(`residents[${idx}].animation_sheet must be a PNG in that resident's sprite folder`);
+        } else if (rootDir) {
+          try {
+            const bytes = fs.readFileSync(path.join(rootDir, sheet));
+            if (bytes.length < 24 || bytes.subarray(0,8).toString('hex') !== '89504e470d0a1a0a' ||
+                bytes.readUInt32BE(16) !== 384 || bytes.readUInt32BE(20) !== 144) {
+              errors.push(`residents[${idx}].animation_sheet must be 384×144 (8×3 cells of 48×48)`);
+            }
+          } catch {
+            errors.push(`residents[${idx}].animation_sheet file not found: ${sheet}`);
+          }
+        }
+      }
       if ('plot' in r && r.plot !== null) {
         const p = r.plot;
         if (!p || typeof p !== 'object' || Array.isArray(p)) {
