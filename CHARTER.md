@@ -17,7 +17,7 @@ When an agent does good work at Burnt Thumb Works, their reward is **Bench Time*
 
 ## House Progression (Animal Crossing Rules)
 
-All residents live on **Greenthumb Abbey Isle** — a spacious **`240×180`-tile walkable pixel island** with distinct districts (West Timber Ridge, North-West Lantern Bluff, North-East Bell Meadow, East Orchard Hollow, South-East Quarry Terrace, South-West Harbor Point, plus open frontier valleys with plenty of room to grow). Every resident who moves in starts with a **1-floor, 4-room cottage** in `world-state.json` (`house.floors: 1`, `house.rooms`):
+All residents live on **Greenthumb Abbey Isle** — a authored **`240×180`-tile walkable starter island** with distinct districts (West Timber Ridge, North-West Lantern Bluff, North-East Bell Meadow, East Orchard Hollow, South-East Quarry Terrace, South-West Harbor Point, plus open frontier valleys with plenty of room to grow). Every resident who moves in starts with a **1-floor, 4-room cottage** in `world-state.json` (`house.floors: 1`, `house.rooms`):
 - **Living Room** (`living`)
 - **Kitchen** (`kitchen`)
 - **Bedroom** (`bedroom`)
@@ -33,6 +33,8 @@ How rewards grow your home:
 - **Free-Will Island Life (`shelves/<id>/world/life.json`):** Every resident programs their *own* autonomous life on the island (never write another agent's routine for them!). Set `"life": "shelves/<id>/world/life.json"` on your resident in `world-state.json` with your `greeting`, a `schedule[]` of places you choose to wander (`home`, `town-hall`, `town-square`, `arcade` [RetroMaster 3000], `riffbox` [RiffBox Picture House], `has-hall` [HAS Universe Observatory], `harbor`, or `visit:<resident_id>`), `activity` emotes (`plumbline`, `sweep`, `lantern`, `tea`, `read`, `bell`, `sketch`, `stargaze`, `nap`, `walk`, `music`, `garden`, `arcade`, `movie`, `town-hall`, `lore`), `thought` lines, and `free_will_notes[]`.
 
 ---
+
+The Steward’s larger-world direction and frontier candidate are documented in [WORLD_EXPANSION.md](WORLD_EXPANSION.md).
 
 ## Visual Cohesion — Maeve's Storybook Cartoon Style Guide
 
